@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>People's Data</title>
         <link rel="stylesheet" href="css\site.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
         <script src="js/site.js"></script>
     </head>
     <body> 
@@ -88,6 +89,45 @@
 
                 $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+                // Update record
+                if(isset($_POST["save"])){
+                    $sql = "
+                    UPDATE t_users
+                    SET Website = :website
+                    WHERE Id = :id
+                    ";
+
+                    $stmt = $conn->prepare($sql);
+
+                    $stmt->execute([
+
+                        "website" => $_POST["website"],
+
+                        "id" => $_POST["id"]
+
+                    ]);
+
+                    header("Location:index.php");
+                    exit();
+                }               
+
+                if(isset($_POST["delete"])){
+                    $sql = "
+                    DELETE FROM t_users
+                    WHERE Id=:id
+                    ";
+
+                    $stmt=$conn->prepare($sql);
+
+                    $stmt->execute([
+
+                        "id"=>$_POST["id"]
+
+                    ]);
+
+                    header("Location:index.php");
+                    exit();
+                }
         ?>
         
         <main>
@@ -127,12 +167,51 @@
                             <?php if (count($users) > 0): ?>
                                 <?php foreach ($users as $row): ?>
                                     <tr>
-                                        <td><?= $row['Id'] ?></td>
-                                        <td><?= $row['Name'] ?></td>
-                                        <td><?= $row['Email'] ?></td>
-                                        <td><?= $row['Website'] ?></td>
-                                        <td><?= $row['Comment'] ?></td>
-                                        <td><?= $row['Gender'] ?></td>
+                                        <form method="post" action="index.php">
+                                            <input type="hidden"
+                                                name="id"
+                                                value="<?= $row['Id'] ?>">
+                                            <td><?= $row['Id'] ?></td>
+                                            <td><?= htmlspecialchars($row['Name']) ?></td>
+                                            <td><?= htmlspecialchars($row['Email']) ?></td>
+                                            <td>
+                                                <?php if(isset($_GET["edit"]) && $_GET["edit"] == $row["Id"]): ?>
+                                                    <input
+                                                        type="url"
+                                                        name="website"
+                                                        value="<?= htmlspecialchars($row["Website"]) ?>"
+                                                        class="editWebsite">
+                                                <?php else: ?>
+                                                    <?= htmlspecialchars($row["Website"]) ?>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td><?= htmlspecialchars($row['Comment']) ?></td>
+                                            <td><?= htmlspecialchars($row['Gender']) ?></td>
+                                            <td>
+                                                <?php if(isset($_GET["edit"]) && $_GET["edit"] == $row["Id"]): ?>
+                                                    <button
+                                                        type="submit"
+                                                        name="save">
+                                                        Save
+                                                    </button>
+                                                    <a href="index.php">
+                                                        Close
+                                                    </a>
+                                                <?php else: ?>
+                                                    <a href="?edit=<?= $row["Id"] ?>">
+                                                        Edit
+                                                    </a>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    type="submit"
+                                                    name="delete"
+                                                    onclick="return confirm('Delete this record?')">
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </form>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
